@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get Jobs - 일별 수집 채용 공고 대시보드</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <!-- Feather Icons SVG CDN for crisp UI icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-icon">
+          <i data-feather="briefcase"></i>
+        </div>
+        <div class="brand-title">
+          <h1>Get Jobs <span class="cron-badge"><span class="cron-pulse"></span>매일 10:00 자동 수집</span></h1>
+          <p>날짜별 실시간 채용 공고 수집 및 분석 대시보드</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Summary Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">오늘 등록된 공고</div>
+          <div class="stat-value" id="statToday">-</div>
+        </div>
+        <div class="stat-icon">
+          <i data-feather="calendar"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">선택한 날짜 공고</div>
+          <div class="stat-value" id="statSelected">-</div>
+        </div>
+        <div class="stat-icon">
+          <i data-feather="clock"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">누적 수집 공고 수</div>
+          <div class="stat-value" id="statTotal">-</div>
+        </div>
+        <div class="stat-icon">
+          <i data-feather="database"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Control Bar -->
+    <section class="control-bar">
+      <div class="control-top">
+        <!-- Date Selector Navigation -->
+        <div class="date-selector-group">
+          <button class="quick-btn active" data-date="ALL">전체</button>
+          <button class="quick-btn" data-date="TODAY">오늘</button>
+          <button class="quick-btn" data-date="YESTERDAY">어제</button>
+          <div class="date-picker-wrapper">
+            <input type="date" id="datePicker" class="date-input" title="날짜 직접 선택" />
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filter-group">
+          <div class="search-box">
+            <i data-feather="search" class="search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="공고 제목 또는 Job ID 검색..." />
+          </div>
+
+          <select id="siteSelect" class="site-select">
+            <option value="ALL">모든 사이트</option>
+            <option value="saramin">사람인 (saramin)</option>
+          </select>
+
+          <div class="view-toggle">
+            <button class="view-btn active" id="btnViewGrid" title="카드 뷰">
+              <i data-feather="grid"></i>
+            </button>
+            <button class="view-btn" id="btnViewTable" title="테이블 뷰">
+              <i data-feather="list"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Date Chips Carousel -->
+      <div class="date-carousel" id="dateCarousel">
+        <!-- JS dynamic render -->
+      </div>
+    </section>
+
+    <!-- Active Filter Header -->
+    <div class="active-filter-bar">
+      <div class="current-view-title" id="viewTitle">
+        <span>전체 공고 목록</span>
+      </div>
+      <div class="results-count" id="resultsCount">0 건의 공고</div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="loading-state hidden">
+      <div class="loading-spinner"></div>
+      <p>채용 공고 데이터를 불러오는 중입니다...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon"><i data-feather="folder-minus"></i></div>
+      <h3>해당 조건의 공고가 없습니다</h3>
+      <p>다른 날짜를 선택하거나 검색어를 변경해 보세요.</p>
+    </div>
+
+    <!-- Card Grid View -->
+    <div id="jobsGrid" class="jobs-grid">
+      <!-- Dynamic render -->
+    </div>
+
+    <!-- Table View -->
+    <div id="jobsTableContainer" class="jobs-table-container hidden">
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th>사이트</th>
+            <th>Job ID</th>
+            <th>공고 제목</th>
+            <th>등록 일시</th>
+            <th>링크</th>
+          </tr>
+        </thead>
+        <tbody id="jobsTableBody">
+          <!-- Dynamic render -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div id="paginationContainer" class="pagination-container">
+      <button id="btnPrevPage" class="page-btn" disabled>&larr; 이전</button>
+      <span id="pageInfo" class="page-info">1 / 1</span>
+      <button id="btnNextPage" class="page-btn">다음 &rarr;</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

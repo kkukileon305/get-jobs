@@ -1,0 +1,12 @@
+# Local environment variables
+.env
+.env.local
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Node dependencies (if installed in the future)
+node_modules/
+dist/
+.vite/
