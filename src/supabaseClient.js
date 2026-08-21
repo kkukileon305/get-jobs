@@ -34,7 +34,7 @@ export async function fetchJobsByDate({
 
   // 사이트 필터
   if (siteFilter && siteFilter !== 'ALL') {
-    query = query.eq('site', siteFilter);
+    query = query.eq('site', siteFilter.toLowerCase());
   }
 
   // 검색어 필터
@@ -57,6 +57,31 @@ export async function fetchJobsByDate({
   }
 
   return { data: data || [], count: count || 0 };
+}
+
+/**
+ * 수집된 모든 사이트 목록을 동적으로 가져옵니다 (기본 사이트 + DB에 저장된 신규 사이트).
+ */
+export async function fetchDistinctSites() {
+  const defaultSites = ['saramin', 'wanted', 'jobkorea'];
+  
+  const { data, error } = await supabase
+    .from('sent_jobs')
+    .select('site')
+    .not('site', 'is', null)
+    .limit(1000);
+
+  if (error) {
+    console.error('Error fetching distinct sites:', error);
+    return defaultSites;
+  }
+
+  const siteSet = new Set(defaultSites);
+  (data || []).forEach(item => {
+    if (item.site) siteSet.add(item.site.toLowerCase());
+  });
+
+  return Array.from(siteSet);
 }
 
 /**
@@ -85,7 +110,7 @@ export async function fetchDateSummary(limitDays = 30) {
       dateMap[dateStr] = { date: dateStr, count: 0, sites: {} };
     }
     dateMap[dateStr].count += 1;
-    const site = row.site || 'saramin';
+    const site = (row.site || 'saramin').toLowerCase();
     dateMap[dateStr].sites[site] = (dateMap[dateStr].sites[site] || 0) + 1;
   });
 

@@ -491,6 +491,30 @@ body {
   border: 1px solid rgba(6, 182, 212, 0.25);
 }
 
+.site-badge.site-saramin {
+  background: rgba(6, 182, 212, 0.15);
+  color: #22d3ee;
+  border-color: rgba(6, 182, 212, 0.35);
+}
+
+.site-badge.site-wanted {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.site-badge.site-jobkorea {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.site-badge.site-default {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
 .job-id-badge {
   font-family: monospace;
   font-size: 0.75rem;

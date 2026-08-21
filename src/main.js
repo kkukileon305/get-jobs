@@ -1,4 +1,4 @@
-import { fetchJobsByDate, fetchDateSummary, fetchOverallStats } from './supabaseClient.js';
+import { fetchJobsByDate, fetchDateSummary, fetchOverallStats, fetchDistinctSites } from './supabaseClient.js';
 
 // Application State
 const state = {
@@ -9,7 +9,8 @@ const state = {
   currentPage: 1,
   pageSize: 24,
   totalCount: 0,
-  dateSummaries: []
+  dateSummaries: [],
+  availableSites: ['saramin', 'wanted', 'jobkorea']
 };
 
 // DOM Elements
@@ -64,6 +65,24 @@ function formatDateTime(isoString) {
   return `${month}월 ${day}일 ${hours}:${minutes}`;
 }
 
+// Site Badge Styling Helper
+function getSiteBadgeClass(site) {
+  const normalized = (site || '').toLowerCase();
+  if (normalized === 'saramin') return 'site-badge site-saramin';
+  if (normalized === 'wanted') return 'site-badge site-wanted';
+  if (normalized === 'jobkorea') return 'site-badge site-jobkorea';
+  return 'site-badge site-default';
+}
+
+function formatSiteName(site) {
+  if (!site) return 'SARAMIN';
+  const lower = site.toLowerCase();
+  if (lower === 'saramin') return 'Saramin';
+  if (lower === 'wanted') return 'Wanted';
+  if (lower === 'jobkorea') return 'JobKorea';
+  return site.toUpperCase();
+}
+
 // Init Application
 async function init() {
   setupEventListeners();
@@ -71,11 +90,32 @@ async function init() {
   // 오늘 날짜로 datePicker 기본값 지정
   datePicker.value = getTodayString();
 
+  // 동적 사이트 목록 로드
+  await loadSites();
+
   // 통계 및 날짜 요약 로드
   await loadSummaryAndStats();
 
   // 기본 목록 로드
   await loadJobs();
+}
+
+// Load Sites Dynamically into Selector
+async function loadSites() {
+  try {
+    const sites = await fetchDistinctSites();
+    state.availableSites = sites;
+
+    siteSelect.innerHTML = '<option value="ALL">모든 사이트</option>';
+    sites.forEach(site => {
+      const option = document.createElement('option');
+      option.value = site;
+      option.textContent = formatSiteName(site);
+      siteSelect.appendChild(option);
+    });
+  } catch (err) {
+    console.error('Failed to load sites:', err);
+  }
 }
 
 // Load Stats & Summary Bar
@@ -197,13 +237,14 @@ function renderGridView(jobs) {
     const card = document.createElement('div');
     card.className = 'job-card';
 
-    const siteLabel = (job.site || 'saramin').toUpperCase();
+    const siteLabel = formatSiteName(job.site);
+    const badgeClass = getSiteBadgeClass(job.site);
     const formattedTime = formatDateTime(job.created_at);
 
     card.innerHTML = `
       <div>
         <div class="job-card-header">
-          <span class="site-badge">${siteLabel}</span>
+          <span class="${badgeClass}">${siteLabel}</span>
           <span class="job-id-badge">ID: ${job.job_id}</span>
         </div>
         <h3 class="job-title" title="${escapeHtml(job.title || '')}">${escapeHtml(job.title || '제목 없음')}</h3>
@@ -226,11 +267,12 @@ function renderTableView(jobs) {
 
   jobs.forEach(job => {
     const tr = document.createElement('tr');
-    const siteLabel = (job.site || 'saramin').toUpperCase();
+    const siteLabel = formatSiteName(job.site);
+    const badgeClass = getSiteBadgeClass(job.site);
     const formattedTime = formatDateTime(job.created_at);
 
     tr.innerHTML = `
-      <td><span class="site-badge">${siteLabel}</span></td>
+      <td><span class="${badgeClass}">${siteLabel}</span></td>
       <td><code class="job-id-badge">${job.job_id}</code></td>
       <td style="font-weight: 500;">${escapeHtml(job.title || '제목 없음')}</td>
       <td style="color: var(--text-secondary); font-size:0.85rem;">${formattedTime}</td>
@@ -245,7 +287,7 @@ function renderTableView(jobs) {
 
 // Helper: Escape HTML
 function escapeHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // Update Pagination Controls
