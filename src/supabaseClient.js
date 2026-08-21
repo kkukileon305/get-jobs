@@ -1,15 +1,34 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
 
-// Vite env || default fallback from user settings
-const supabaseUrl = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SUPABASE_URL) 
-  ? import.meta.env.VITE_SUPABASE_URL 
-  : 'https://yhxajzqngzbgvkeuirvo.supabase.co';
+// Supabase URL & Anon Key
+const SUPABASE_URL = 'https://yhxajzqngzbgvkeuirvo.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InloeGFqenFuZ3piZ3ZrZXVpcnZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkwOTI4NDMsImV4cCI6MjA4NDY2ODg0M30.4LTyQoJiUCgClC_cZx_zrRy4Xm7-NVewU6vtxNy5Z14';
 
-const supabaseAnonKey = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SUPABASE_ANON_KEY) 
-  ? import.meta.env.VITE_SUPABASE_ANON_KEY 
-  : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InloeGFqenFuZ3piZ3ZrZXVpcnZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkwOTI4NDMsImV4cCI6MjA4NDY2ODg0M30.4LTyQoJiUCgClC_cZx_zrRy4Xm7-NVewU6vtxNy5Z14';
+// Vite env override가 존재하는 경우에만 적용
+let finalUrl = SUPABASE_URL;
+let finalKey = SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+try {
+  if (typeof import.meta !== 'undefined' && import.meta.env) {
+    if (import.meta.env.VITE_SUPABASE_URL) finalUrl = import.meta.env.VITE_SUPABASE_URL;
+    if (import.meta.env.VITE_SUPABASE_ANON_KEY) finalKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  }
+} catch (e) {
+  // Ignore fallback to defaults
+}
+
+// createClient 옵션에 global apikey header를 명시적으로 부여하여 'No API key found in request' 방지
+export const supabase = createClient(finalUrl, finalKey, {
+  auth: {
+    persistSession: false
+  },
+  global: {
+    headers: {
+      apikey: finalKey,
+      Authorization: `Bearer ${finalKey}`
+    }
+  }
+});
 
 /**
  * 특정 날짜(YYYY-MM-DD) 범위의 공고 목록을 조회합니다.
